@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weekly Meal Planner</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f2efff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            background-color: #6546c7;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .container {
+            background-color: white;
+            width: 85%;
+            margin: 25px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        h2 {
+            color: #6546c7;
+        }
+
+        select, input {
+            padding: 10px;
+            margin: 8px;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #6546c7;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #422b91;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #6546c7;
+            color: white;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f4f0ff;
+        }
+
+        .remove {
+            background-color: #e74c3c;
+            padding: 6px;
+            margin: 4px;
+        }
+
+        h3 {
+            color: #5038a2;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                padding: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍽️ Weekly Meal Planner</h1>
+    <p>Plan your breakfast, lunch and dinner for the week!</p>
+
+    <div class="container">
+
+        <h2>Add Your Meals</h2>
+
+        <label>Select Day:</label>
+
+        <select id="day">
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+        </select>
+
+        <br><br>
+
+        <label>Select Meal:</label>
+
+        <select id="mealType">
+            <option>Breakfast</option>
+            <option>Lunch</option>
+            <option>Dinner</option>
+        </select>
+
+        <br><br>
+
+        <input type="text" id="mealName"
+        placeholder="Enter your meal name">
+
+        <button onclick="addMeal()">Add Meal</button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <div class="container">
+
+        <h2>My Weekly Food Plan</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Breakfast</th>
+                    <th>Lunch</th>
+                    <th>Dinner</th>
+                </tr>
+            </thead>
+
+            <tbody id="mealTable">
+            </tbody>
+        </table>
+
+        <h3>
+            Total Filled Meal Slots:
+            <span id="count">0</span>
+        </h3>
+
+    </div>
+
+    <script>
+
+        let days = [
+            "Monday", "Tuesday", "Wednesday",
+            "Thursday", "Friday", "Saturday", "Sunday"
+        ];
+
+        let meals = ["Breakfast", "Lunch", "Dinner"];
+
+        let foodPlan = {};
+
+        // Creating empty meal slots
+
+        for (let day of days) {
+            foodPlan[day] = {
+                Breakfast: "",
+                Lunch: "",
+                Dinner: ""
+            };
+        }
+
+        // Display weekly timetable
+
+        function displayMeals() {
+
+            let table = document.getElementById("mealTable");
+
+            table.innerHTML = "";
+
+            for (let day of days) {
+
+                let row = "<tr>";
+
+                row += "<td>" + day + "</td>";
+
+                for (let meal of meals) {
+
+                    let food = foodPlan[day][meal];
+
+                    row += "<td>";
+
+                    if (food == "") {
+                        row += "Not planned";
+                    }
+                    else {
+                        row += food;
+
+                        row += " <button class='remove' onclick=\"removeMeal('" 
+                        + day + "','" + meal + "')\">Remove</button>";
+                    }
+
+                    row += "</td>";
+                }
+
+                row += "</tr>";
+
+                table.innerHTML += row;
+            }
+
+            updateCount();
+        }
+
+        // Add or replace a meal
+
+        function addMeal() {
+
+            let day = document.getElementById("day").value;
+
+            let type = document.getElementById("mealType").value;
+
+            let name = document.getElementById("mealName").value;
+
+            if (name.trim() == "") {
+
+                document.getElementById("message").innerHTML =
+                "Please enter a meal name!";
+
+                return;
+            }
+
+            foodPlan[day][type] = name.trim();
+
+            document.getElementById("mealName").value = "";
+
+            document.getElementById("message").innerHTML =
+            "Meal added successfully!";
+
+            displayMeals();
+        }
+
+        // Remove a meal
+
+        function removeMeal(day, type) {
+
+            foodPlan[day][type] = "";
+
+            document.getElementById("message").innerHTML =
+            "Meal removed successfully!";
+
+            displayMeals();
+        }
+
+        // Count filled meal slots
+
+        function updateCount() {
+
+            let total = 0;
+
+            for (let day of days) {
+
+                for (let meal of meals) {
+
+                    if (foodPlan[day][meal] != "") {
+                        total++;
+                    }
+                }
+            }
+
+            document.getElementById("count").innerHTML = total;
+        }
+
+        // Display timetable when website opens
+
+        displayMeals();
+
+    </script>
+
+</body>
+</html>
